@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Läuft während der Installation im neuen System (chroot), direkt nachdem das
+# Live-System auf die Festplatte kopiert wurde. Entfernt alles, was nur die Live-ISO
+# braucht, und macht daraus ein normales System. Der Live-Benutzer "eddy" wird
+# vorher vom Calamares-Modul removeuser gelöscht.
+set -uo pipefail
+log() { echo "eddyos-live-cleanup: $*"; }
+
+log "Kernel nach /boot kopieren"
+# archiso leert /boot im Live-Abbild; die Kernel-Pakete liegen aber unter /usr/lib/modules.
+for pkgbase in /usr/lib/modules/*/pkgbase; do
+  [[ -f $pkgbase ]] || continue
+  dir="$(dirname "$pkgbase")"
+  install -Dm644 "$dir/vmlinuz" "/boot/vmlinuz-$(<"$pkgbase")"
+done
+ls /boot/vmlinuz-* >/dev/null || { log "Kein Kernel gefunden"; exit 1; }
+
+log "Live-Dateien von EddyOS entfernen"
+rm -f /etc/sudoers.d/eddy-live /etc/sddm.conf.d/autologin.conf /etc/tmpfiles.d/eddy-live.conf
+rm -f /etc/xdg/autostart/eddyos-installer.desktop /usr/share/applications/eddyos-installer.desktop
+rm -f /usr/local/bin/eddyos-installer
+rm -rf /etc/xdg/calamares /usr/local/share/calamares
+
+log "Live-Dateien aus dem archiso-Profil releng entfernen"
+rm -f \
+  /etc/mkinitcpio.conf.d/archiso.conf \
+  /etc/motd \
+  /etc/ssh/sshd_config.d/10-archiso.conf \
+  /etc/systemd/journald.conf.d/volatile-storage.conf \
+  /etc/systemd/logind.conf.d/do-not-suspend.conf \
+  /etc/systemd/resolved.conf.d/archiso.conf \
+  /etc/systemd/networkd.conf.d/ipv6-privacy-extensions.conf \
+  /etc/systemd/system-generators/systemd-gpt-auto-generator \
+  /etc/systemd/system/etc-pacman.d-gnupg.mount \
+  /etc/systemd/system/{choose-mirror,livecd-alsa-unmuter,livecd-talk,pacman-init}.service \
+  /etc/systemd/system/multi-user.target.wants/{choose-mirror,livecd-talk,pacman-init,sshd,iwd,systemd-networkd}.service \
+  /etc/systemd/system/sound.target.wants/livecd-alsa-unmuter.service \
+  /etc/systemd/system/sysinit.target.wants/systemd-time-wait-sync.service \
+  /etc/pacman.d/hooks/uncomment-mirrors.hook \
+  /etc/pacman.d/hooks/zzzz99-remove-custom-hooks-from-airootfs.hook \
+  /root/.automated_script.sh /root/.zlogin \
+  /usr/local/bin/{Installation_guide,choose-mirror,livecd-sound}
+rm -rf \
+  /etc/systemd/system/cloud-init.target.wants \
+  /etc/systemd/system/getty@tty1.service.d \
+  /etc/systemd/system/systemd-networkd-wait-online.service.d \
+  /etc/systemd/network \
+  /usr/local/share/livecd-sound \
+  /root/.gnupg
+
+# Gastwerkzeuge für VirtualBox, VMware und Hyper-V nur in einer VM aktiv lassen.
+if ! systemd-detect-virt --vm --quiet; then
+  rm -f /etc/systemd/system/multi-user.target.wants/{vboxservice,vmtoolsd,vmware-vmblock-fuse,hv_fcopy_daemon,hv_kvp_daemon,hv_vss_daemon}.service
+fi
+
+log "Root-Konto sperren (Verwaltung läuft über sudo)"
+passwd -l root
+
+log "Paketverwaltung einrichten"
+if ! grep -q '^\[cachyos\]' /etc/pacman.conf; then
+  sed -i '/^\[core\]/i [cachyos]\nInclude = /etc/pacman.d/cachyos-mirrorlist\n' /etc/pacman.conf
+fi
+rm -rf /etc/pacman.d/gnupg
+pacman-key --init
+pacman-key --populate archlinux cachyos
+# gpg-agent beenden, sonst lässt sich die Zielpartition am Ende nicht aushängen.
+gpgconf --homedir /etc/pacman.d/gnupg --kill all || true
+
+log "Pakete entfernen, die nur die Live-ISO braucht"
+for pkg in cachyos-calamares mkinitcpio-archiso; do
+  pacman -Q "$pkg" &>/dev/null && pacman -Rns --noconfirm "$pkg"
+done
+
+rm -f /usr/local/bin/eddyos-live-cleanup
+log "Fertig"
+exit 0

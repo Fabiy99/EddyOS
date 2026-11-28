@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install EddyOS
+Name[de]=EddyOS installieren
+Comment=Install EddyOS on this computer
+Comment[de]=EddyOS auf diesem Computer installieren
+Exec=/usr/local/bin/eddyos-installer
+Icon=system-software-install
+Terminal=false
+Categories=System;

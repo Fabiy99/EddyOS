@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Startet den EddyOS-Installer (Calamares) mit Root-Rechten in der laufenden Sitzung.
+# -X lässt Calamares zuerst in /etc/xdg/calamares (Ablauf, Module) und
+# /usr/local/share/calamares (Design) suchen; die Vorgaben des Pakets bleiben unberührt.
+exec sudo \
+  DISPLAY="${DISPLAY:-}" \
+  WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}" \
+  XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-}" \
+  XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-}" \
+  XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-}" \
+  XAUTHORITY="${XAUTHORITY:-}" \
+  KDE_SESSION_VERSION="${KDE_SESSION_VERSION:-}" \
+  XDG_CONFIG_DIRS=/etc/xdg \
+  XDG_DATA_DIRS=/usr/local/share:/usr/share \
+  calamares -X "$@"

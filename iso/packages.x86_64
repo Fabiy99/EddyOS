@@ -6,6 +6,10 @@ linux-cachyos
 cachyos-keyring
 cachyos-mirrorlist
 
+# Installer: Calamares in der Fassung von CachyOS (kann GRUB, Limine, btrfs, LUKS)
+cachyos-calamares
+os-prober
+
 # Desktop: KDE Plasma 6
 plasma-desktop
 plasma-nm

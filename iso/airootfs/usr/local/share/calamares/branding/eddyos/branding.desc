@@ -1,0 +1,36 @@
+# Erscheinungsbild des EddyOS-Installers (Calamares).
+---
+componentName:  eddyos
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1100px,600px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         EddyOS
+    shortProductName:    EddyOS
+    version:             0.0
+    shortVersion:        0.0
+    versionedName:       EddyOS
+    shortVersionedName:  EddyOS
+    bootloaderEntryName: EddyOS
+    productUrl:          https://github.com/Fabiy99/EddyOS
+    supportUrl:          https://github.com/Fabiy99/EddyOS/issues
+    knownIssuesUrl:      https://github.com/Fabiy99/EddyOS/issues
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+
+style:
+   SidebarBackground:        "#0b0f17"
+   SidebarText:              "#e8ecf4"
+   SidebarTextCurrent:       "#0b0f17"
+   SidebarBackgroundCurrent: "#2fd4bf"
+
+slideshow:    "show.qml"
+slideshowAPI: 2

@@ -56,9 +56,10 @@ if [[ -f $presets/linux.preset ]]; then
 fi
 
 echo ":: Rettungswerkzeuge aus releng entfernen"
-# releng ist eine Rettungs-ISO. Diese Werkzeuge braucht ein Desktop-Live-System nicht,
+# releng ist eine Rettungs-ISO. Diese Werkzeuge braucht ein Desktop-Live-System nicht
+# (statt archinstall gibt es jetzt den Calamares-Installer),
 # und ohne sie bleibt die ISO unter der 2-GB-Grenze für GitHub-Releases.
-sed -i -E '/^(bcachefs-tools|clonezilla|cloud-init|darkhttpd|ddrescue|fsarchiver|irssi|lftp|lynx|mc|nmap|openconnect|openvpn|partclone|partimage|pptpclient|testdisk|vpnc|wvdial|xl2tpd)$/d' \
+sed -i -E '/^(archinstall|bcachefs-tools|clonezilla|cloud-init|darkhttpd|ddrescue|fsarchiver|irssi|lftp|lynx|mc|nmap|openconnect|openvpn|partclone|partimage|pptpclient|refind|testdisk|vpnc|wvdial|xl2tpd)$/d' \
   "$profile/packages.x86_64"
 
 echo ":: Pakete ergänzen"
